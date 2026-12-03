@@ -101,6 +101,8 @@ def test_window_error(shape, half, error, error_msg):
 @pytest.mark.parametrize(
     "samples",
     [
+        5,
+        6,
         710,
         711,
         2048,
@@ -136,3 +138,17 @@ def test_exponential_window_large(samples, half):
     np.testing.assert_allclose(win, expected, rtol=2e-14, atol=1e-320)
     assert np.all(np.isfinite(win))
     assert np.all((win >= 0) & (win <= 1))
+    assert not np.any(np.signbit(win))
+    if half is not None or samples % 2:
+        assert win.max() == 1
+
+
+@pytest.mark.parametrize("half", ["left", "right"])
+def test_exponential_window_float_samples(half):
+    # A non-integer length keeps the values of the original definition
+    win = audmath.window(5.5, shape="exponential", half=half)
+    x = np.arange(5.5)
+    expected = (np.exp(x) - 1) / (np.exp(4.5) - 1)
+    if half == "right":
+        expected = expected[::-1]
+    np.testing.assert_allclose(win, expected, rtol=1e-14)
