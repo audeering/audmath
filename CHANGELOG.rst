@@ -7,6 +7,17 @@ The format is based on `Keep a Changelog`_,
 and this project adheres to `Semantic Versioning`_.
 
 
+Version 1.4.5 (2026/12/11)
+--------------------------
+
+* Added: support for Python 3.15
+* Changed: don't include documentation and unit tests
+  in Python package
+* Removed: support for Python 3.10
+* Fixed: promote integer signals before calculating RMS
+* Fixed: avoid overflow when creating long exponential windows
+
+
 Version 1.4.4 (2025/10/13)
 --------------------------
 
