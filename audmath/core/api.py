@@ -472,10 +472,10 @@ def inverse_normal_distribution(
     x[idx3] = np.nan
     idx4 = y > 1
     x[idx4] = np.nan
-    non_valid = np.array([any(i) for i in zip(idx1, idx2, idx3, idx4)])
+    non_valid = idx1 | idx2 | idx3 | idx4
 
     # Return if no other values are left
-    if non_valid.sum() == len(x):
+    if non_valid.all():
         return x.astype(np.float64)
 
     switch_sign[non_valid] = 0

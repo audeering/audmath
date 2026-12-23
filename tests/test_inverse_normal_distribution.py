@@ -42,3 +42,17 @@ def test_inverse_normal_distribution_scipy(y):
     x = audmath.inverse_normal_distribution(y)
     np.testing.assert_allclose(x, scipy.special.ndtri(y))
     np.testing.assert_allclose(x, scipy.stats.norm.ppf(y))
+
+
+@pytest.mark.parametrize(
+    "y",
+    [
+        np.array([[0.0, 0.1, 0.5], [0.95, 1.0, 2.0]]),
+        np.array([[0.0], [0.75]]),
+        np.empty((2, 0)),
+    ],
+)
+def test_inverse_normal_distribution_multidimensional(y):
+    x = audmath.inverse_normal_distribution(y)
+    assert x.shape == y.shape
+    np.testing.assert_allclose(x, scipy.special.ndtri(y))
