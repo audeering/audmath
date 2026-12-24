@@ -639,6 +639,16 @@ def rms(
     x = np.array(x)
     if x.size == 0:
         return np.float64(0.0)
+    if np.issubdtype(x.dtype, np.floating):
+        # Scale each reduction slice before squaring so representable RMS
+        # values are not lost to intermediate overflow or underflow.
+        scale = np.max(np.abs(x), axis=axis, keepdims=True)
+        scale = np.where(np.isfinite(scale) & (scale > 0), scale, 1)
+        mean_square = np.mean(np.square(x / scale), axis=axis, keepdims=True)
+        result = scale * np.sqrt(mean_square)
+        if not keepdims:
+            result = np.squeeze(result, axis=axis)
+        return result[()] if result.ndim == 0 else result
     if np.issubdtype(x.dtype, np.integer):
         x = np.square(x, dtype=np.float64)
     else:
