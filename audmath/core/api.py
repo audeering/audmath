@@ -313,7 +313,7 @@ def duration_in_seconds(
     # support for pandas.Timedelta
     # without dependency to pandas
     elif duration.__class__.__name__ == "Timedelta":
-        duration = duration.total_seconds()
+        duration = duration.to_timedelta64() / np.timedelta64(1, "s")
 
     # handle nan/none durations
     elif (
