@@ -750,9 +750,18 @@ def similarity(
     u = np.atleast_2d(u)
     v = np.atleast_2d(v)
 
+    # Calculate half-precision norms in float32 to avoid overflow and underflow.
+    half_result = u.dtype == np.float16 and v.dtype == np.float16
+    if u.dtype == np.float16:
+        u = u.astype(np.float32)
+    if v.dtype == np.float16:
+        v = v.astype(np.float32)
+
     u = u / np.linalg.norm(u, ord=2, keepdims=True, axis=-1)
     v = v / np.linalg.norm(v, ord=2, keepdims=True, axis=-1)
     sim = np.inner(u, v)  # always returns [[..]]
+    if half_result:
+        sim = sim.astype(np.float16)
 
     # Convert to desired output shape
     if output_shape == "..":

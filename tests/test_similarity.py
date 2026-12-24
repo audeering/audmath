@@ -156,3 +156,23 @@ def to_pandas(x):
             columns=[str(n) for n in range(x.shape[-1])],
         )
     return x_pandas
+
+
+@pytest.mark.parametrize(("length", "value"), [(512, 16), (128, 1e-5)])
+def test_similarity_float16_norm_range(length, value):
+    x = np.full(length, value, dtype=np.float16)
+    rows = np.stack((x, -x))
+    assert audmath.similarity(x, x) == 1
+    similarities = audmath.similarity(x, rows)
+    np.testing.assert_array_equal(similarities, [1, -1])
+    assert similarities.dtype == np.float16
+
+    for lhs, rhs in (
+        (x, rows.astype(np.float32)),
+        (x.astype(np.float32), rows),
+    ):
+        mixed = audmath.similarity(lhs, rhs)
+        np.testing.assert_allclose(mixed, [1, -1], rtol=1e-6)
+        assert mixed.dtype == np.float32
+
+    np.testing.assert_array_equal(x, np.full(length, value, dtype=np.float16))
