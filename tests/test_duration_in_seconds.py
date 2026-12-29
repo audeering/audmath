@@ -251,6 +251,26 @@ def test_duration_in_seconds(duration, sampling_rate, expected):
 
 
 @pytest.mark.parametrize(
+    "duration, nanoseconds",
+    [
+        ("1.035s", 1_035_000_000),
+        ("-1.001ms", -1_001_000),
+        ("+1.001us", 1_001),
+        ("1.0019us", 1_001),
+        ("-1.0019us", -1_001),
+    ],
+)
+def test_duration_in_seconds_string_precision(duration, nanoseconds):
+    expected = audmath.duration_in_seconds(np.timedelta64(nanoseconds, "ns"))
+    assert audmath.duration_in_seconds(duration) == expected
+
+
+def test_string_duration_keeps_rounding_at_sample_boundary():
+    duration = audmath.duration_in_seconds("1.035s")
+    assert audmath.samples(duration, 44100) == 45644
+
+
+@pytest.mark.parametrize(
     "duration, sampling_rate, error, error_msg",
     [
         (
