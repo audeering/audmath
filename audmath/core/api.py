@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from fractions import Fraction
 import re
 
 import numpy as np
@@ -249,6 +250,8 @@ def duration_in_seconds(
     # so we need to convert all values
     # to nanoseconds and integers first
     def to_nanos(value, unit):
+        # Scale the exact decimal before truncating to whole nanoseconds.
+        value = Fraction(value)
         if unit == "W":
             value = value * 7 * 24 * 60 * 60 * 10**9
         elif unit == "D":
@@ -287,13 +290,12 @@ def duration_in_seconds(
             )
 
         if not value or value == "+":
-            value = 1.0
+            value = "1"
         elif value == "-":
-            value = -1.0
-        else:
-            value = float(value)
+            value = "-1"
 
         if not unit:
+            value = float(value)
             if sampling_rate is None:
                 duration = value
             else:
